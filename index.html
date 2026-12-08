@@ -43,6 +43,8 @@ h2{margin:0;text-align:center;font-size:clamp(1.2rem,4.4vw,1.6rem);line-height:1
 :root[data-theme="dark"] .sline i{background:var(--cd)}
 .back{display:block;width:max-content;margin:32px auto 0;color:var(--mu);text-decoration:none;font-size:.88rem}
 .back:hover{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+.sec{margin:40px 0 14px;text-align:center;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
 @media (prefers-reduced-motion:reduce){.view{animation:none}.tile,.chip{transition:none}}
 </style>
 </head>
@@ -63,13 +65,15 @@ h2{margin:0;text-align:center;font-size:clamp(1.2rem,4.4vw,1.6rem);line-height:1
     <h2 id="sname"></h2>
     <div class="sline"><i></i></div>
     <nav class="grid" id="exams" aria-label="Exámenes"></nav>
+    <h3 class="sec" id="rtitle" hidden>Recuperaciones</h3>
+    <nav class="grid" id="recs" aria-label="Recuperaciones" hidden></nav>
     <a class="back" href="#">← Volver a las asignaturas</a>
   </section>
 </main>
 <script>
 /* ===== CONFIGURACIÓN =====
    c = color en claro, cd = color en oscuro, g = glifo SVG, short = etiqueta corta.
-   href:null = el examen no se muestra. Para añadir apuntes pon la ruta del HTML (sin espacios ni tildes). */
+   href:null = el examen no se muestra. recs = recuperaciones (opcional, mismo formato). Para añadir apuntes pon la ruta del HTML (sin espacios ni tildes). */
 const G={
   shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   net:'<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/>',
@@ -85,7 +89,8 @@ const SUBJECTS=[
   {id:'seguridad',n:'Seguridad',short:'Seguridad',g:'shield',c:'#b3261e',cd:'#ff7066',exams:[
     {n:'Examen 1',href:'seguridad/examen-1.html'},{n:'Examen 2',href:'seguridad/examen-2.html'},{n:'Examen 3',href:null}]},
   {id:'redes',n:'Redes',short:'Redes',g:'net',c:'#d9640a',cd:'#ff9a4d',exams:[
-    {n:'Examen 1',href:'redes/examen-1.html'},{n:'Examen 2',href:null},{n:'Examen 3',href:null}]},
+    {n:'Examen 1',href:'redes/examen-1.html'},{n:'Examen 2',href:null},{n:'Examen 3',href:null}],
+    recs:[{n:'Recuperación 1',href:'redes/recuperacion-1.html'}]},
   {id:'python',n:'Python',short:'Python',g:'code',c:'#1e5b34',cd:'#5fd085',exams:[
     {n:'Examen 1',href:'python/examen-1.html'},{n:'Examen 2',href:null},{n:'Examen 3',href:null}]},
   {id:'aso',n:'Administración de Sistemas Operativos',short:'ASO',g:'term',c:'#1a5fb4',cd:'#6aa6ff',exams:[
@@ -116,7 +121,10 @@ function route(){
   $('#exams').innerHTML=list.length?list.map(({e,i})=>{
     const num=`<span class="chip"><span class="num">${String(i+1).padStart(2,'0')}</span></span>`;
     return `<a class="tile" ${sty(s)} href="${e.href}">${num}<span class="name">${esc(e.n)}</span></a>`}).join('')
-    :'<p class="empty">Aún no hay apuntes de esta asignatura.</p>';
+    :(s.recs&&s.recs.some(r=>r.href)?'':'<p class="empty">Aún no hay apuntes de esta asignatura.</p>');
+  const rl=(s.recs||[]).map((e,i)=>({e,i})).filter(x=>x.e.href);
+  $('#rtitle').hidden=$('#recs').hidden=!rl.length;
+  $('#recs').innerHTML=rl.map(({e,i})=>`<a class="tile" ${sty(s)} href="${e.href}"><span class="chip"><span class="num">R${i+1}</span></span><span class="name">${esc(e.n)}</span></a>`).join('');
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
